@@ -1,0 +1,1004 @@
+
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Offline Workout Tracker</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --green: #16a34a;
+      --red: #dc2626;
+      --orange: #ea580c;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb, #38bdf8);
+      color: #fff;
+      padding: 28px 16px;
+    }
+
+    .wrap {
+      width: min(1200px, 100%);
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 4vw, 38px);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    main {
+      padding: 20px 0 40px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @media (max-width: 860px) {
+      .grid-2,
+      .grid-3,
+      .grid-4 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      width: 100%;
+      font: inherit;
+    }
+
+    input,
+    select,
+    textarea {
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-weight: 800;
+      background: var(--primary);
+      color: #fff;
+      transition: 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: #111827;
+    }
+
+    button.green {
+      background: var(--green);
+    }
+
+    button.orange {
+      background: var(--orange);
+    }
+
+    button.red {
+      background: var(--red);
+    }
+
+    button.light {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 800;
+      font-size: 13px;
+      margin: 0 6px 6px 0;
+    }
+
+    .exercise {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .exercise-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .exercise-title {
+      font-weight: 900;
+      font-size: 16px;
+    }
+
+    .prescription {
+      white-space: nowrap;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 5px 9px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .set-grid {
+      display: grid;
+      grid-template-columns: 70px 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .set-grid.header {
+      font-weight: 900;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .raw-workout {
+      white-space: pre-wrap;
+      background: #f9fafb;
+      border: 1px dashed #d1d5db;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+    }
+
+    .history-item {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .history-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .mini-table th,
+    .mini-table td {
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      padding: 8px 6px;
+      vertical-align: top;
+    }
+
+    .danger-zone {
+      border-color: #fecaca;
+      background: #fff7f7;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .top-actions button {
+      width: auto;
+    }
+
+    .notice {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #ecfdf5;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Offline Workout Tracker</h1>
+      <p>ระบบบันทึกน้ำหนักการเล่นเวทตามโปรแกรม 12 สัปดาห์ ใช้งานออฟไลน์และบันทึกในเครื่อง</p>
+    </div>
+  </header>
+
+  <main class="wrap grid">
+    <section class="card">
+      <h2>ข้อมูลผู้เล่น / ผู้บันทึก</h2>
+      <div class="grid grid-4">
+        <div>
+          <label for="playerName">ชื่อผู้เล่น</label>
+          <input id="playerName" list="playerList" placeholder="เช่น คุณเอ" />
+          <datalist id="playerList"></datalist>
+        </div>
+        <div>
+          <label for="recorderName">ชื่อผู้บันทึก</label>
+          <input id="recorderName" list="recorderList" placeholder="เช่น เทรนเนอร์บี" />
+          <datalist id="recorderList"></datalist>
+        </div>
+        <div>
+          <label for="sessionDate">วันที่เล่น</label>
+          <input id="sessionDate" type="date" />
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button class="secondary" id="saveNamesBtn">บันทึกรายชื่อ</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>เลือกโปรแกรมตามสัปดาห์ / วัน</h2>
+      <div class="grid grid-3">
+        <div>
+          <label for="weekSelect">สัปดาห์</label>
+          <select id="weekSelect"></select>
+        </div>
+        <div>
+          <label for="daySelect">วัน</label>
+          <select id="daySelect"></select>
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button id="loadPlanBtn">แสดงรายละเอียด</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="planCard">
+      <div id="planHeader"></div>
+      <div id="workoutRaw" class="raw-workout"></div>
+    </section>
+
+    <section class="card">
+      <h2>บันทึกน้ำหนักที่ใช้เล่น</h2>
+      <p class="muted">ใส่น้ำหนักเป็นกิโลกรัมในแต่ละเซ็ต และใส่จำนวนครั้งจริงถ้าต้องการเก็บรายละเอียดเพิ่มเติม</p>
+      <div id="exerciseForm"></div>
+      <div class="grid grid-2">
+        <div>
+          <label for="sessionNote">หมายเหตุของวันนี้</label>
+          <textarea id="sessionNote" placeholder="เช่น รู้สึกหนัก, เพิ่มน้ำหนักได้, เจ็บเข่า ฯลฯ"></textarea>
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button class="green" id="saveSessionBtn">บันทึกประวัติการเล่น</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>ประวัติล่าสุดของโปรแกรมวันที่เลือก</h2>
+      <div id="currentHistory"></div>
+    </section>
+
+    <section class="card">
+      <h2>ค้นหาประวัติจากชื่อท่าเล่น</h2>
+      <div class="grid grid-4">
+        <div>
+          <label for="searchExercise">ค้นหาท่าเล่น</label>
+          <input id="searchExercise" placeholder="เช่น Chest Press, Squat, Plank" />
+        </div>
+        <div>
+          <label for="searchPlayer">กรองชื่อผู้เล่น</label>
+          <input id="searchPlayer" list="playerList" placeholder="เว้นว่าง = ทุกคน" />
+        </div>
+        <div>
+          <label for="searchRecorder">กรองผู้บันทึก</label>
+          <input id="searchRecorder" list="recorderList" placeholder="เว้นว่าง = ทุกคน" />
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button id="searchBtn">ค้นหาประวัติ</button>
+        </div>
+      </div>
+      <div id="searchResults" style="margin-top: 14px;"></div>
+    </section>
+
+    <section class="card">
+      <h2>สำรอง / กู้คืนข้อมูล</h2>
+      <div class="grid grid-4">
+        <button class="orange" id="exportBtn">Export JSON</button>
+        <label>
+          <span class="muted">Import JSON</span>
+          <input id="importFile" type="file" accept="application/json" />
+        </label>
+        <button class="light" id="showAllBtn">แสดงประวัติทั้งหมด</button>
+        <button class="red" id="clearFormBtn">ล้างช่องกรอกวันนี้</button>
+      </div>
+      <p class="muted" style="margin-top: 10px;">ข้อมูลทั้งหมดถูกเก็บใน localStorage ของ Browser เครื่องนี้ หากล้าง Browser data ข้อมูลจะหาย ควร Export สำรองเป็นระยะ</p>
+    </section>
+
+    <section class="card danger-zone">
+      <h2>ลบข้อมูล</h2>
+      <p class="muted">ใช้เมื่อแน่ใจแล้วเท่านั้น</p>
+      <button class="red" id="deleteAllBtn">ลบประวัติทั้งหมดในเครื่องนี้</button>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_RECORDS = "offlineWorkout.records.v1";
+    const STORAGE_PLAYERS = "offlineWorkout.players.v1";
+    const STORAGE_RECORDERS = "offlineWorkout.recorders.v1";
+
+    const PLAN = [
+      { week: 1, day: 1, focus: "Upper Body พื้นฐาน", workout: "Machine Chest Press 3x12; Lat Pulldown 3x12; Seated Row 3x12; Machine Shoulder Press 2x12; Cable Triceps Pushdown 2x15; Dumbbell Curl 2x15; Plank 3x30 วิ" },
+      { week: 1, day: 2, focus: "Lower Body + Core", workout: "Leg Press 3x12; Goblet Squat 3x12; Dumbbell Romanian Deadlift 3x12; Seated Leg Curl 2x15; Standing Calf Raise 3x15; Dead Bug 3x10/ข้าง" },
+      { week: 1, day: 3, focus: "Full Body", workout: "Smith Machine Squat 3x10; Incline Dumbbell Press 3x12; Assisted Pull-up หรือ Lat Pulldown 3x10; Cable Row 3x12; Kettlebell Deadlift 3x12; Farmer Walk 3x30 เมตร" },
+      { week: 1, day: 4, focus: "Zone 2 + Mobility", workout: "Face Pull 3x15; Cable Woodchop 3x12/ข้าง; Back Extension 2x12; Side Plank 3x20 วิ/ข้าง" },
+
+      { week: 2, day: 1, focus: "Upper Body เปลี่ยนมุมกด-ดึง", workout: "Dumbbell Bench Press 3x10-12; Close Grip Lat Pulldown 3x12; Chest Supported Row 3x12; Dumbbell Lateral Raise 3x15; Pec Deck 2x15; Rope Triceps Extension 2x15; Hammer Curl 2x12" },
+      { week: 2, day: 2, focus: "Lower Body สะโพก-ต้นขา", workout: "Smith Machine Squat 3x10; Hip Thrust 3x12; Walking Lunge 3x10/ข้าง; Leg Extension 3x12; Lying Leg Curl 3x12; Cable Crunch 3x15" },
+      { week: 2, day: 3, focus: "Full Body Circuit", workout: "Trap Bar Deadlift หรือ Dumbbell Deadlift 3x8-10; Machine Shoulder Press 3x10; Seated Cable Row 3x12; Step-up 3x10/ข้าง; Push-up บน Bench 3xAMRAP; Pallof Press 3x12/ข้าง" },
+      { week: 2, day: 4, focus: "Cardio + Arms/Shoulders", workout: "Cable Face Pull 3x15; Dumbbell Lateral Raise 3x15; EZ-bar Curl 3x12; Triceps Rope Pushdown 3x12; Captain Chair Knee Raise 3x10" },
+
+      { week: 3, day: 1, focus: "Upper Body หนักขึ้น", workout: "Incline Machine Press 4x8-10; Wide Grip Lat Pulldown 4x10; One-arm Dumbbell Row 3x10/ข้าง; Arnold Press 3x10; Cable Fly 2x15; Overhead Cable Triceps 2x12; Incline Dumbbell Curl 2x12" },
+      { week: 3, day: 2, focus: "Lower Body Quad Focus", workout: "Hack Squat หรือ Leg Press เท้าต่ำ 4x10; Dumbbell Split Squat 3x10/ข้าง; Romanian Deadlift 3x10; Leg Extension 3x12; Seated Calf Raise 3x15; Plank Shoulder Tap 3x20" },
+      { week: 3, day: 3, focus: "Full Body + Conditioning", workout: "Smith Romanian Deadlift 4x8; Flat Dumbbell Press 3x10; Neutral Grip Pulldown 3x10; Cable Squat to Row 3x12; Kettlebell Swing 3x15; Medicine Ball Slam 3x12" },
+      { week: 3, day: 4, focus: "เดินชัน + Core", workout: "Bird Dog 3x10/ข้าง; Cable Woodchop 3x12/ข้าง; Reverse Crunch 3x12; Back Extension 3x12" },
+
+      { week: 4, day: 1, focus: "Upper Deload", workout: "Machine Chest Press 2x12; Assisted Pull-up 2x10; Seated Cable Row 2x12; Machine Shoulder Press 2x12; Rear Delt Fly 2x15; Cable Curl 2x15; Triceps Pressdown 2x15" },
+      { week: 4, day: 2, focus: "Lower Deload", workout: "Leg Press 2x12; Dumbbell Step-up 2x10/ข้าง; Hip Thrust 2x12; Seated Leg Curl 2x12; Standing Calf Raise 2x15; Dead Bug 2x10/ข้าง" },
+      { week: 4, day: 3, focus: "Full Body Technique", workout: "Goblet Squat 2x12; Dumbbell Bench Press 2x12; Lat Pulldown 2x12; Cable Row 2x12; Dumbbell RDL 2x12; Farmer Walk 2x30 เมตร" },
+      { week: 4, day: 4, focus: "Recovery Cardio", workout: "Side Plank 2x20 วิ/ข้าง; Pallof Press 2x12/ข้าง" },
+
+      { week: 5, day: 1, focus: "Upper Strength Hypertrophy", workout: "Smith Bench Press 4x6-8; Lat Pulldown 4x8-10; Seated Row 3x10; Dumbbell Shoulder Press 3x10; Cable Fly 3x12; Rope Triceps 3x12; Hammer Curl 3x12" },
+      { week: 5, day: 2, focus: "Lower Strength", workout: "Smith Squat 4x6-8; Romanian Deadlift 4x8; Leg Press 3x10; Walking Lunge 3x10/ข้าง; Lying Leg Curl 3x12; Cable Crunch 3x15" },
+      { week: 5, day: 3, focus: "Full Body Heavy-Light", workout: "Trap Bar Deadlift หรือ Dumbbell Deadlift 4x6-8; Incline Dumbbell Press 3x10; Chest Supported Row 3x10; Bulgarian Split Squat 3x8/ข้าง; Machine Shoulder Press 3x10; Plank 3x40 วิ" },
+      { week: 5, day: 4, focus: "Cardio + Abs", workout: "Cable Woodchop 3x12/ข้าง; Hanging Knee Raise 3x10; Back Extension 3x12; Face Pull 3x15" },
+
+      { week: 6, day: 1, focus: "Upper Variation", workout: "Incline Dumbbell Bench 4x8-10; Assisted Pull-up 4x8-10; One-arm Cable Row 3x10/ข้าง; Machine Chest Fly 3x12; Dumbbell Lateral Raise 3x15; EZ-bar Curl 3x10; Overhead Triceps Extension 3x12" },
+      { week: 6, day: 2, focus: "Lower Glute-Ham", workout: "Hip Thrust 4x8-10; Front-foot Elevated Split Squat 3x10/ข้าง; Seated Leg Curl 4x10; Leg Press เท้าสูง 3x12; Cable Pull-through 3x12; Standing Calf Raise 3x15" },
+      { week: 6, day: 3, focus: "Full Body Metabolic", workout: "Goblet Squat 3x12; Dumbbell Push Press เบา 3x10; Seated Row 3x12; Dumbbell RDL 3x12; Farmer Walk 4x30 เมตร; Mountain Climber 3x30 วิ" },
+      { week: 6, day: 4, focus: "เดินชันยาว + Core", workout: "เดินชันยาว; Pallof Press 3x12/ข้าง; Side Plank 3x25 วิ/ข้าง; Rear Delt Fly 3x15" },
+
+      { week: 7, day: 1, focus: "Upper Volume", workout: "Machine Chest Press 4x10; Wide Grip Seated Row 4x10; Neutral Grip Lat Pulldown 3x12; Arnold Press 3x10; Cable Fly Low to High 3x12; Rope Pushdown 3x12; Dumbbell Curl 3x12" },
+      { week: 7, day: 2, focus: "Lower Volume", workout: "Hack Squat หรือ Leg Press 4x10; Dumbbell RDL 4x10; Reverse Lunge 3x10/ข้าง; Leg Extension 3x15; Lying Leg Curl 3x12; Weighted Plank 3x30 วิ" },
+      { week: 7, day: 3, focus: "Full Body Superset", workout: "Superset 1 DB Bench 3x10 + Cable Row 3x10; Superset 2 Goblet Squat 3x12 + Lat Pulldown 3x12; Superset 3 KB Deadlift 3x12 + Lateral Raise 3x15; Farmer Walk 3x40 เมตร" },
+      { week: 7, day: 4, focus: "Zone 2 + Mobility", workout: "Cable Crunch 3x15; Bird Dog 3x10/ข้าง; Face Pull 3x15" },
+
+      { week: 8, day: 1, focus: "Upper Deload + Pump", workout: "Incline Machine Press 3x12; Lat Pulldown 3x12; Seated Cable Row 3x12; Machine Shoulder Press 2x12; Pec Deck 2x15; Cable Curl 2x15; Triceps Rope 2x15" },
+      { week: 8, day: 2, focus: "Lower Deload", workout: "Leg Press 3x12; Hip Thrust 3x12; Step-up 2x10/ข้าง; Seated Leg Curl 2x15; Calf Raise 2x15; Dead Bug 2x12/ข้าง" },
+      { week: 8, day: 3, focus: "Full Body Deload", workout: "Smith Squat 3x10; Dumbbell Press 3x10; Assisted Pull-up 3x8; Cable Row 2x12; Dumbbell RDL 2x12; Plank 3x30 วิ" },
+      { week: 8, day: 4, focus: "Recovery", workout: "Pallof Press 2x12/ข้าง; Side Plank 2x25 วิ" },
+
+      { week: 9, day: 1, focus: "Upper Intensification", workout: "Smith Bench Press 4x6-8; Weighted Lat Pulldown 4x8; Machine Row 4x8-10; Seated DB Shoulder Press 3x8-10; Cable Lateral Raise 3x12; Triceps Dip Machine 3x10; EZ-bar Curl 3x10" },
+      { week: 9, day: 2, focus: "Lower Intensification", workout: "Leg Press 5x8; DB RDL 4x8; Bulgarian Split Squat 3x8/ข้าง; Leg Curl 3x10; Leg Extension 3x12; Cable Crunch 3x15" },
+      { week: 9, day: 3, focus: "Full Body Density", workout: "Deadlift Variation 4x6; Incline Machine Press 3x10; Close Grip Pulldown 3x10; Walking Lunge 3x12/ข้าง; Cable Row 3x12; Kettlebell Swing 4x15" },
+      { week: 9, day: 4, focus: "Conditioning เบา-กลาง", workout: "Battle Rope 6 รอบ x 20 วิ หรือ Row เร็ว 20 วิ; Face Pull 3x15; Hanging Knee Raise 3x10; Back Extension 3x12" },
+
+      { week: 10, day: 1, focus: "Upper Superset", workout: "Superset 1 Incline DB Press 4x8 + One-arm Cable Row 4x10/ข้าง; Superset 2 Lat Pulldown 3x10 + Machine Chest Fly 3x12; Superset 3 Shoulder Press 3x10 + Rear Delt Fly 3x15; Superset 4 Rope Pushdown 3x12 + Hammer Curl 3x12" },
+      { week: 10, day: 2, focus: "Lower Superset", workout: "Superset 1 Smith Squat 4x8 + Calf Raise 4x15; Superset 2 Hip Thrust 3x10 + Leg Curl 3x12; Superset 3 Leg Press 3x12 + Walking Lunge 3x10/ข้าง; Plank 3x45 วิ" },
+      { week: 10, day: 3, focus: "Full Body Circuit", workout: "ท่า 4 รอบ: Goblet Squat 12; Push-up บน Bench 10-15; Seated Row 12; DB RDL 12; DB Shoulder Press 10; Farmer Walk 40 เมตร" },
+      { week: 10, day: 4, focus: "Long Zone 2", workout: "Cable Woodchop 3x12/ข้าง; Reverse Crunch 3x12; Face Pull 3x15" },
+
+      { week: 11, day: 1, focus: "Upper Final Push", workout: "Machine Chest Press 4x8; Assisted Pull-up 4x8; Chest Supported Row 4x10; DB Shoulder Press 3x8; Cable Fly 3x12; Rope Triceps 3x12; Incline Curl 3x12" },
+      { week: 11, day: 2, focus: "Lower Final Push", workout: "Hack Squat หรือ Leg Press 4x8; Romanian Deadlift 4x8; Hip Thrust 3x10; Reverse Lunge 3x10/ข้าง; Leg Curl 3x12; Hanging Knee Raise 3x10" },
+      { week: 11, day: 3, focus: "Full Body Burn", workout: "Smith Squat 3x10; Incline DB Press 3x10; Lat Pulldown 3x10; Cable Row 3x12; Kettlebell Swing 4x15; Farmer Walk 4 รอบ" },
+      { week: 11, day: 4, focus: "Cardio + Core", workout: "Pallof Press 3x12/ข้าง; Cable Crunch 3x15; Side Plank 3x30 วิ/ข้าง; Back Extension 3x12" },
+
+      { week: 12, day: 1, focus: "Upper Deload/Test", workout: "Dumbbell Bench Press 3x10; Lat Pulldown 3x10; Seated Row 3x10; Machine Shoulder Press 2x12; Lateral Raise 2x15; Triceps Pushdown 2x15; Curl 2x15" },
+      { week: 12, day: 2, focus: "Lower Deload/Test", workout: "Leg Press 3x10; Romanian Deadlift 3x10; Goblet Squat 2x12; Leg Curl 2x12; Calf Raise 2x15; Dead Bug 2x12/ข้าง" },
+      { week: 12, day: 3, focus: "Full Body สรุปผล", workout: "Smith Squat 3x10; Incline Machine Press 3x10; Assisted Pull-up หรือ Pulldown 3x10; Cable Row 3x12; Hip Thrust 3x12; Plank 3x45 วิ" },
+      { week: 12, day: 4, focus: "Recovery + Plan ต่อไป", workout: "Face Pull 2x15; Pallof Press 2x12/ข้าง; Side Plank 2x30 วิ/ข้าง" }
+    ];
+
+    let currentPlan = null;
+    let currentExercises = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const offset = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - offset * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function readJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeJSON(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function getRecords() {
+      return readJSON(STORAGE_RECORDS, []);
+    }
+
+    function setRecords(records) {
+      writeJSON(STORAGE_RECORDS, records);
+    }
+
+    function getNames(key) {
+      return readJSON(key, []);
+    }
+
+    function addUniqueName(key, name) {
+      const clean = String(name || "").trim();
+      if (!clean) return;
+      const list = getNames(key);
+      if (!list.some(x => x.toLowerCase() === clean.toLowerCase())) {
+        list.push(clean);
+        list.sort((a, b) => a.localeCompare(b, "th"));
+        writeJSON(key, list);
+      }
+    }
+
+    function refreshDatalists() {
+      $("playerList").innerHTML = getNames(STORAGE_PLAYERS)
+        .map(name => `<option value="${escapeHtml(name)}"></option>`)
+        .join("");
+      $("recorderList").innerHTML = getNames(STORAGE_RECORDERS)
+        .map(name => `<option value="${escapeHtml(name)}"></option>`)
+        .join("");
+    }
+
+    function initSelectors() {
+      $("weekSelect").innerHTML = Array.from({ length: 12 }, (_, i) => {
+        const w = i + 1;
+        return `<option value="${w}">Week ${w}</option>`;
+      }).join("");
+
+      $("daySelect").innerHTML = Array.from({ length: 4 }, (_, i) => {
+        const d = i + 1;
+        return `<option value="${d}">Day ${d}</option>`;
+      }).join("");
+
+      $("sessionDate").value = todayISO();
+    }
+
+    function findPlan() {
+      const week = Number($("weekSelect").value);
+      const day = Number($("daySelect").value);
+      return PLAN.find(p => p.week === week && p.day === day);
+    }
+
+    function splitWorkout(workout) {
+      const base = workout.split(";").map(x => x.trim()).filter(Boolean);
+      const out = [];
+
+      base.forEach(item => {
+        const withoutSupersetLabel = item.replace(/^Superset\s*\d+\s*/i, "");
+        if (withoutSupersetLabel.includes(" + ")) {
+          withoutSupersetLabel.split(/\s+\+\s+/).forEach(part => {
+            if (part.trim()) out.push(part.trim());
+          });
+        } else {
+          out.push(item);
+        }
+      });
+
+      return out;
+    }
+
+    function deriveExercise(raw, workout) {
+      let text = String(raw || "").trim();
+      text = text.replace(/^Superset\s*\d+\s*/i, "").trim();
+
+      const circuitMatch = workout.match(/ท่า\s*(\d+)\s*รอบ/);
+      const defaultSets = circuitMatch ? Number(circuitMatch[1]) : null;
+
+      let name = text;
+      let sets = 1;
+      let reps = "";
+      let prescription = "";
+
+      const xMatches = [...text.matchAll(/(\d+)\s*x\s*([A-Za-z0-9ก-๙\/\-\s\.]+)/gi)];
+      if (xMatches.length) {
+        const m = xMatches[xMatches.length - 1];
+        sets = Number(m[1]) || 1;
+        reps = m[2].trim();
+        prescription = `${sets}x${reps}`;
+        name = text.slice(0, m.index).trim();
+      } else {
+        const colon = text.match(/ท่า\s*(\d+)\s*รอบ\s*:\s*(.+)/);
+        if (colon) {
+          sets = Number(colon[1]) || 1;
+          text = colon[2].trim();
+          const rep = text.match(/(.+?)\s+([0-9]+(?:-[0-9]+)?(?:\s*(?:วิ|เมตร))?(?:\/ข้าง)?)$/);
+          if (rep) {
+            name = rep[1].trim();
+            reps = rep[2].trim();
+          } else {
+            name = text;
+          }
+          prescription = reps ? `${sets} รอบ x ${reps}` : `${sets} รอบ`;
+        } else {
+          const round = text.match(/(\d+)\s*รอบ/);
+          if (round) {
+            sets = Number(round[1]) || 1;
+            prescription = `${sets} รอบ`;
+            name = text.replace(round[0], "").trim() || text;
+          } else if (defaultSets) {
+            sets = defaultSets;
+            const rep = text.match(/(.+?)\s+([0-9]+(?:-[0-9]+)?(?:\s*(?:วิ|เมตร))?(?:\/ข้าง)?)$/);
+            if (rep) {
+              name = rep[1].trim();
+              reps = rep[2].trim();
+              prescription = `${sets} รอบ x ${reps}`;
+            } else {
+              name = text;
+              prescription = `${sets} รอบ`;
+            }
+          } else {
+            sets = 1;
+            prescription = "กำหนดเอง";
+          }
+        }
+      }
+
+      name = name.replace(/[:：]$/, "").trim();
+      if (!name) name = raw;
+
+      return {
+        raw,
+        name,
+        sets: Math.max(1, Math.min(10, sets)),
+        reps,
+        prescription
+      };
+    }
+
+    function parseExercises(workout) {
+      return splitWorkout(workout).map(item => deriveExercise(item, workout));
+    }
+
+    function renderPlan() {
+      currentPlan = findPlan();
+      if (!currentPlan) return;
+
+      currentExercises = parseExercises(currentPlan.workout);
+
+      $("planHeader").innerHTML = `
+        <h2>Week ${currentPlan.week} / Day ${currentPlan.day}</h2>
+        <span class="pill">Focus: ${escapeHtml(currentPlan.focus)}</span>
+        <span class="pill">${currentExercises.length} ท่า</span>
+      `;
+
+      $("workoutRaw").textContent = currentPlan.workout;
+      renderExerciseForm();
+      renderCurrentHistory();
+    }
+
+    function renderExerciseForm() {
+      $("exerciseForm").innerHTML = currentExercises.map((ex, exIndex) => {
+        const setRows = Array.from({ length: ex.sets }, (_, i) => {
+          const setNo = i + 1;
+          return `
+            <div class="set-grid">
+              <div>Set ${setNo}</div>
+              <input type="number" inputmode="decimal" step="0.5" min="0" placeholder="kg" data-ex="${exIndex}" data-set="${i}" data-kind="weight" />
+              <input type="text" placeholder="ครั้งจริง" data-ex="${exIndex}" data-set="${i}" data-kind="reps" />
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="exercise" data-exercise-index="${exIndex}">
+            <div class="exercise-head">
+              <div>
+                <div class="exercise-title">${escapeHtml(ex.name)}</div>
+                <div class="muted">จาก PDF: ${escapeHtml(ex.raw)}</div>
+              </div>
+              <div class="prescription">${escapeHtml(ex.prescription)}</div>
+            </div>
+            <div class="set-grid header">
+              <div>เซ็ต</div>
+              <div>น้ำหนักที่ใช้</div>
+              <div>จำนวนครั้งจริง</div>
+            </div>
+            ${setRows}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function collectSession() {
+      const player = $("playerName").value.trim();
+      const recorder = $("recorderName").value.trim();
+      const date = $("sessionDate").value || todayISO();
+
+      if (!player) {
+        alert("กรุณาใส่ชื่อผู้เล่น");
+        $("playerName").focus();
+        return null;
+      }
+
+      if (!recorder) {
+        alert("กรุณาใส่ชื่อผู้บันทึก");
+        $("recorderName").focus();
+        return null;
+      }
+
+      if (!currentPlan) {
+        alert("กรุณาเลือกโปรแกรมก่อน");
+        return null;
+      }
+
+      const exercises = currentExercises.map((ex, exIndex) => {
+        const sets = Array.from({ length: ex.sets }, (_, setIndex) => {
+          const weightInput = document.querySelector(`[data-ex="${exIndex}"][data-set="${setIndex}"][data-kind="weight"]`);
+          const repsInput = document.querySelector(`[data-ex="${exIndex}"][data-set="${setIndex}"][data-kind="reps"]`);
+          return {
+            set: setIndex + 1,
+            weight: weightInput ? weightInput.value : "",
+            repsDone: repsInput ? repsInput.value : ""
+          };
+        });
+
+        return {
+          name: ex.name,
+          raw: ex.raw,
+          prescription: ex.prescription,
+          targetSets: ex.sets,
+          targetReps: ex.reps,
+          sets
+        };
+      });
+
+      return {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        createdAt: new Date().toISOString(),
+        date,
+        player,
+        recorder,
+        week: currentPlan.week,
+        day: currentPlan.day,
+        focus: currentPlan.focus,
+        workout: currentPlan.workout,
+        note: $("sessionNote").value.trim(),
+        exercises
+      };
+    }
+
+    function saveSession() {
+      const session = collectSession();
+      if (!session) return;
+
+      const records = getRecords();
+      records.push(session);
+      setRecords(records);
+
+      addUniqueName(STORAGE_PLAYERS, session.player);
+      addUniqueName(STORAGE_RECORDERS, session.recorder);
+      refreshDatalists();
+
+      $("searchPlayer").value = session.player;
+      renderCurrentHistory();
+
+      alert("บันทึกประวัติเรียบร้อย");
+    }
+
+    function setSummary(ex) {
+      return ex.sets.map(s => {
+        const w = s.weight !== "" ? `${escapeHtml(s.weight)} kg` : "-";
+        const r = s.repsDone !== "" ? `${escapeHtml(s.repsDone)} ครั้ง` : "-";
+        return `Set ${s.set}: ${w} / ${r}`;
+      }).join("<br>");
+    }
+
+    function recordHtml(record, matchedExercises) {
+      const rows = matchedExercises.map(ex => `
+        <tr>
+          <td><strong>${escapeHtml(ex.name)}</strong><br><span class="muted">${escapeHtml(ex.prescription || "")}</span></td>
+          <td>${setSummary(ex)}</td>
+        </tr>
+      `).join("");
+
+      return `
+        <div class="history-item">
+          <div class="history-title">
+            <span>${escapeHtml(record.date)} · Week ${record.week} Day ${record.day}</span>
+            <span>${escapeHtml(record.player)} / บันทึกโดย ${escapeHtml(record.recorder)}</span>
+          </div>
+          <div class="muted">Focus: ${escapeHtml(record.focus)}</div>
+          ${record.note ? `<div class="notice" style="margin-top: 8px;">หมายเหตุ: ${escapeHtml(record.note)}</div>` : ""}
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>ท่าเล่น</th>
+                <th>น้ำหนัก / ครั้งที่บันทึก</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderCurrentHistory() {
+      if (!currentPlan) return;
+
+      const records = getRecords()
+        .filter(r => Number(r.week) === currentPlan.week && Number(r.day) === currentPlan.day)
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.createdAt).localeCompare(String(a.createdAt)))
+        .slice(0, 5);
+
+      if (!records.length) {
+        $("currentHistory").innerHTML = `<p class="muted">ยังไม่มีประวัติของ Week ${currentPlan.week} Day ${currentPlan.day}</p>`;
+        return;
+      }
+
+      $("currentHistory").innerHTML = records
+        .map(r => recordHtml(r, r.exercises))
+        .join("");
+    }
+
+    function searchHistory(showAll = false) {
+      const q = $("searchExercise").value.trim().toLowerCase();
+      const player = $("searchPlayer").value.trim().toLowerCase();
+      const recorder = $("searchRecorder").value.trim().toLowerCase();
+
+      let records = getRecords();
+
+      if (player) {
+        records = records.filter(r => String(r.player).toLowerCase().includes(player));
+      }
+
+      if (recorder) {
+        records = records.filter(r => String(r.recorder).toLowerCase().includes(recorder));
+      }
+
+      const results = [];
+
+      records.forEach(record => {
+        let matched = record.exercises || [];
+
+        if (!showAll && q) {
+          matched = matched.filter(ex =>
+            String(ex.name).toLowerCase().includes(q) ||
+            String(ex.raw).toLowerCase().includes(q)
+          );
+        } else if (!showAll && !q) {
+          matched = [];
+        }
+
+        if (matched.length) {
+          results.push({ record, matched });
+        }
+      });
+
+      results.sort((a, b) =>
+        String(b.record.date).localeCompare(String(a.record.date)) ||
+        String(b.record.createdAt).localeCompare(String(a.record.createdAt))
+      );
+
+      if (!results.length) {
+        $("searchResults").innerHTML = `<p class="muted">ไม่พบประวัติที่ตรงกับเงื่อนไข</p>`;
+        return;
+      }
+
+      $("searchResults").innerHTML = `
+        <p class="muted">พบ ${results.length} รายการ</p>
+        ${results.map(item => recordHtml(item.record, item.matched)).join("")}
+      `;
+    }
+
+    function clearForm() {
+      document.querySelectorAll("#exerciseForm input").forEach(input => input.value = "");
+      $("sessionNote").value = "";
+    }
+
+    function exportJSON() {
+      const data = {
+        exportedAt: new Date().toISOString(),
+        records: getRecords(),
+        players: getNames(STORAGE_PLAYERS),
+        recorders: getNames(STORAGE_RECORDERS)
+      };
+
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `workout-history-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(file) {
+      if (!file) return;
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          const importedRecords = Array.isArray(data.records) ? data.records : [];
+          const importedPlayers = Array.isArray(data.players) ? data.players : [];
+          const importedRecorders = Array.isArray(data.recorders) ? data.recorders : [];
+
+          if (!importedRecords.length && !confirm("ไฟล์นี้ไม่มี records ต้องการ import รายชื่ออย่างเดียวหรือไม่?")) {
+            return;
+          }
+
+          const currentRecords = getRecords();
+          const byId = new Map(currentRecords.map(r => [r.id, r]));
+          importedRecords.forEach(r => {
+            if (!r.id) r.id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random());
+            byId.set(r.id, r);
+          });
+
+          setRecords(Array.from(byId.values()));
+
+          importedPlayers.forEach(name => addUniqueName(STORAGE_PLAYERS, name));
+          importedRecorders.forEach(name => addUniqueName(STORAGE_RECORDERS, name));
+
+          refreshDatalists();
+          renderCurrentHistory();
+          alert("Import สำเร็จ");
+        } catch (err) {
+          alert("Import ไม่สำเร็จ: ไฟล์ JSON ไม่ถูกต้อง");
+        }
+      };
+
+      reader.readAsText(file);
+    }
+
+    function deleteAll() {
+      const ok = confirm("ยืนยันลบประวัติทั้งหมดในเครื่องนี้?");
+      if (!ok) return;
+
+      localStorage.removeItem(STORAGE_RECORDS);
+      renderCurrentHistory();
+      $("searchResults").innerHTML = "";
+      alert("ลบประวัติทั้งหมดแล้ว");
+    }
+
+    function saveNamesOnly() {
+      addUniqueName(STORAGE_PLAYERS, $("playerName").value);
+      addUniqueName(STORAGE_RECORDERS, $("recorderName").value);
+      refreshDatalists();
+      alert("บันทึกรายชื่อแล้ว");
+    }
+
+    function bindEvents() {
+      $("loadPlanBtn").addEventListener("click", renderPlan);
+      $("weekSelect").addEventListener("change", renderPlan);
+      $("daySelect").addEventListener("change", renderPlan);
+      $("saveSessionBtn").addEventListener("click", saveSession);
+      $("searchBtn").addEventListener("click", () => searchHistory(false));
+      $("showAllBtn").addEventListener("click", () => searchHistory(true));
+      $("clearFormBtn").addEventListener("click", clearForm);
+      $("exportBtn").addEventListener("click", exportJSON);
+      $("importFile").addEventListener("change", e => importJSON(e.target.files[0]));
+      $("deleteAllBtn").addEventListener("click", deleteAll);
+      $("saveNamesBtn").addEventListener("click", saveNamesOnly);
+
+      $("searchExercise").addEventListener("keydown", e => {
+        if (e.key === "Enter") searchHistory(false);
+      });
+    }
+
+    function init() {
+      initSelectors();
+      refreshDatalists();
+      bindEvents();
+      renderPlan();
+    }
+
+    init();
+  </script>
+</body>
+</html>
